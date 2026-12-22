@@ -103,8 +103,9 @@ From the learning plan, each with a small exercise in this codebase:
 - Does the live bot read scrcpy's stream directly, or do we only ever process recorded
   matches at first? Leaning towards the second, matching the roadmap's offline-first
   plan. Decide in Phase 3.
-- Frame rate: the phone may deliver a variable rate. Check what the recording actually
-  contains before assuming 30 fps.
+- Frame rate: scrcpy's is variable (a new frame only when the screen changes), so the
+  reader takes times from the file (ADR 0004). Still to check on a real match: how long
+  the gaps get.
 
 ## Terms of service
 
