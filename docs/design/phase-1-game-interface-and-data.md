@@ -104,8 +104,8 @@ From the learning plan, each with a small exercise in this codebase:
   matches at first? Leaning towards the second, matching the roadmap's offline-first
   plan. Decide in Phase 3.
 - Frame rate: scrcpy's is variable (a new frame only when the screen changes), so the
-  reader takes times from the file (ADR 0004). Still to check on a real match: how long
-  the gaps get.
+  reader takes times from the file (ADR 0004). On the first real recording the longest gap
+  was 2.0 s, and every gap over 1 s fell in the first 40 s.
 
 ## Terms of service
 
