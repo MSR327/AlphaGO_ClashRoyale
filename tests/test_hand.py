@@ -82,5 +82,24 @@ def test_references_load_from_one_file(tmp_path):
     path = tmp_path / "card_refs.npz"
     np.savez(path, hog_rider=picture(0, 150, 150), next_hog_rider=picture(0, 68, 72))
     slot_refs, next_refs = load_references(path)
-    assert slot_refs.names == ("hog_rider",) and slot_refs.pictures.shape == (1, 150, 150)
-    assert next_refs.names == ("hog_rider",) and next_refs.pictures.shape == (1, 68, 72)
+    assert slot_refs.names == ("hog_rider",) and slot_refs.tiles.shape == (1, 5, 5, 30, 30)
+    assert next_refs.names == ("hog_rider",) and next_refs.tiles.shape == (1, 5, 5, 13, 14)
+
+
+def test_a_tapped_card_raised_out_of_its_box_is_still_read(refs):
+    image = frame_with(["hog_rider", "cannon", "skeletons", "ice_spirit"], "cannon")
+    left, top, right, bottom = SLOTS[1]
+    card = image[top:bottom, left:right].copy()
+    image[top:bottom, left:right] = 0
+    image[top - 32 : bottom - 32, left:right] = card
+    assert read_hand(image, *refs).slots[1] == "cannon"
+
+
+def test_a_hard_veil_edge_does_not_outweigh_the_card(refs):
+    image = frame_with(["hog_rider", "cannon", "skeletons", "ice_spirit"], "cannon")
+    left, top, right, bottom = SLOTS[2]
+    card = image[top:bottom, left:right].astype(np.float32).mean(axis=2, keepdims=True)
+    card = card.repeat(3, axis=2) * 0.3  # faint picture
+    card[:, : (right - left) * 2 // 3] += 170  # bright veil with a hard edge
+    image[top:bottom, left:right] = card.clip(0, 255).astype(np.uint8)
+    assert read_hand(image, *refs).slots[2] == "skeletons"

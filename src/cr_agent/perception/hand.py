@@ -4,10 +4,18 @@ Each of the 4 hand slots and the small "next card" box sits at a fixed place on 
 1080 x 2400 frame. We keep one reference picture of each deck card and pick the
 reference that looks most like the slot.
 
-"Looks most like" is normalized correlation on grey pixels: subtract each picture's
-mean brightness and divide by its spread, then average the product. It is 1 for the
-same picture, about 0 for unrelated ones. Taking out brightness and contrast matters
-here, because a card we can't afford is drawn grey with a light veil over part of it.
+"Looks most like" is normalized correlation on grey pixels: subtract a picture's mean
+brightness and divide by its spread, then average the product. It is 1 for the same
+picture, about 0 for unrelated ones. Taking out brightness and contrast matters here,
+because a card we can't afford is drawn grey with a light veil over part of it.
+
+The veil has a hard edge, and over the whole card that edge can outweigh the faint
+picture under it. So the card is cut into a 5 x 5 grid of tiles, each tile is
+correlated on its own, and the score is the median over tiles: tiles that the edge
+crosses are outvoted by the clean ones.
+
+A card that is tapped rises 32 px out of its box, so a slot that matches nothing is
+tried once more 32 px higher.
 
 A slot can also hold no card for a moment (a card was just played, a new one is
 sliding in, or one is being dragged). Then no reference correlates well, and the
@@ -35,9 +43,13 @@ SLOTS = (
 )
 NEXT_BOX = (65, 2279, 137, 2347)
 
-# Below this correlation the slot is treated as holding no card. A first guess, to be
-# set from the dev matches.
-MIN_SCORE = 0.6
+# Below this median tile correlation the slot is treated as holding no card. On the dev
+# matches empty slots scored at most 0.09 and still cards far above; 0.2 to 0.4 all
+# gave the same result.
+MIN_SCORE = 0.3
+GRID = 5  # tiles per side
+SPREAD_FLOOR = 3.0  # added to each tile's spread, so flat tiles don't blow up
+SELECTED_RISE = 32  # pixels a tapped card rises
 EVOLVED_SUFFIX = "_evo"
 NEXT_PREFIX = "next_"
 
@@ -47,7 +59,7 @@ class References:
     """Reference pictures stacked for fast comparison, one row per picture."""
 
     names: tuple[str, ...]  # card names, evolved looks already mapped to the base card
-    pictures: np.ndarray  # (N, H, W) float32, normalized grey
+    tiles: np.ndarray  # (N, GRID, GRID, tile height, tile width) float32, normalized grey
 
 
 @dataclass(frozen=True)
@@ -56,12 +68,19 @@ class Hand:
     next: str | None
 
 
-def normalized_grey(pictures: np.ndarray) -> np.ndarray:
-    """Grey, then zero mean and unit spread per picture. Works on (H, W, 3) or (N, H, W, 3)."""
+def normalized_tiles(pictures: np.ndarray) -> np.ndarray:
+    """Cut grey pictures into GRID x GRID tiles, each with zero mean and unit spread.
+
+    Takes (..., H, W, 3) and returns (..., GRID, GRID, H // GRID, W // GRID). Pixels past
+    a whole number of tiles are dropped.
+    """
     grey = pictures.astype(np.float32).mean(axis=-1)
-    mean = grey.mean(axis=(-2, -1), keepdims=True)
-    spread = grey.std(axis=(-2, -1), keepdims=True)
-    return (grey - mean) / (spread + 1e-6)
+    height, width = grey.shape[-2] // GRID, grey.shape[-1] // GRID
+    grey = grey[..., : GRID * height, : GRID * width]
+    tiles = grey.reshape(*grey.shape[:-2], GRID, height, GRID, width).swapaxes(-3, -2)
+    mean = tiles.mean(axis=(-2, -1), keepdims=True)
+    spread = tiles.std(axis=(-2, -1), keepdims=True)
+    return (tiles - mean) / (spread + SPREAD_FLOOR)
 
 
 def base_card(name: str) -> str:
@@ -70,8 +89,8 @@ def base_card(name: str) -> str:
 
 def make_references(pictures: dict[str, np.ndarray]) -> References:
     names = tuple(pictures)
-    stacked = normalized_grey(np.stack([pictures[name] for name in names]))
-    return References(tuple(base_card(name) for name in names), stacked)
+    tiles = normalized_tiles(np.stack([pictures[name] for name in names]))
+    return References(tuple(base_card(name) for name in names), tiles)
 
 
 def load_references(path: str | Path) -> tuple[References, References]:
@@ -85,11 +104,13 @@ def load_references(path: str | Path) -> tuple[References, References]:
 
 
 def scores(crop: np.ndarray, references: References) -> np.ndarray:
-    """Correlation of one crop with every reference, shape (N,).
+    """Median tile correlation of one crop with every reference, shape (N,).
 
-    Broadcasting: the crop (H, W) is multiplied with all N references (N, H, W) at once.
+    Broadcasting: the crop's tiles (GRID, GRID, h, w) are multiplied with all N
+    references' tiles (N, GRID, GRID, h, w) at once.
     """
-    return (normalized_grey(crop)[None] * references.pictures).mean(axis=(1, 2))
+    per_tile = (normalized_tiles(crop)[None] * references.tiles).mean(axis=(-2, -1))
+    return np.median(per_tile.reshape(len(references.names), -1), axis=1)
 
 
 def match_card(
@@ -105,11 +126,23 @@ def crop(image: np.ndarray, box: tuple[int, int, int, int]) -> np.ndarray:
     return image[top:bottom, left:right]
 
 
+def raised(box: tuple[int, int, int, int], pixels: int) -> tuple[int, int, int, int]:
+    left, top, right, bottom = box
+    return left, top - pixels, right, bottom - pixels
+
+
+def read_slot(image: np.ndarray, box, references: References, min_score: float) -> str | None:
+    card = match_card(crop(image, box), references, min_score)
+    if card is None:  # maybe tapped, and raised out of its box
+        card = match_card(crop(image, raised(box, SELECTED_RISE)), references, min_score)
+    return card
+
+
 def read_hand(
     image: np.ndarray, slot_refs: References, next_refs: References, min_score: float = MIN_SCORE
 ) -> Hand:
     """The 4 hand cards and the next card on one 1080 x 2400 RGB frame."""
-    slots = tuple(match_card(crop(image, box), slot_refs, min_score) for box in SLOTS)
+    slots = tuple(read_slot(image, box, slot_refs, min_score) for box in SLOTS)
     return Hand(slots, match_card(crop(image, NEXT_BOX), next_refs, min_score))
 
 
@@ -120,11 +153,15 @@ def main() -> None:
     parser.add_argument("video")
     parser.add_argument("--refs", default="data/card_refs.npz")
     parser.add_argument("--every", type=float, default=1.0, help="seconds between readings")
+    parser.add_argument("--start", type=float, default=0.0, help="first second to read")
+    parser.add_argument("--end", type=float, default=float("inf"), help="last second to read")
     args = parser.parse_args()
 
     slot_refs, next_refs = load_references(args.refs)
-    next_s = 0.0
+    next_s = args.start
     for frame in iter_video(args.video):
+        if frame.timestamp_s > args.end:
+            break
         if frame.timestamp_s >= next_s:
             hand = read_hand(frame.image, slot_refs, next_refs)
             cards = " | ".join(card or "-" for card in hand.slots)

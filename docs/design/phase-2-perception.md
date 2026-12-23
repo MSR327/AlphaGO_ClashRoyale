@@ -142,6 +142,14 @@ generated dataset of about 150 unit types. Its dataset is public
 - After a play the slot is empty for about 1.5 s, then the new card slides in from the
   left in about 0.25 s. A tapped card rises 32 px; a dragged card leaves with the
   finger. In all these moments the reader should answer "no card" rather than guess.
+- A red "No card selected" banner can lie across the cards for about 2 s.
+- First result, whole-card correlation at threshold 0.6 on four dev matches (about
+  43,000 frames): no wrong card on a card sitting still, and every one of 130 refills
+  agreed with the next-card box. But it said "no card" on 23 to 29% of slot readings,
+  over half of them on cards really there: tapped cards (raised 32 px) and greyed ones,
+  whose veil edge outweighed the faint picture. Second version: correlate a 5 x 5 grid
+  of tiles and take the median, and retry a slot 32 px higher. Offline on a sample, this
+  missed 0.3% of greyed cards instead of 29%, with no wrong cards.
 - Firecracker and Cannon have evolved looks, kept as extra references for the same card.
 - About 33 of the phone matches use Goblins in place of Skeletons, so Goblins has a
   reference too.

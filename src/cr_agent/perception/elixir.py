@@ -111,10 +111,14 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("video")
     parser.add_argument("--every", type=float, default=15.0, help="seconds between readings")
+    parser.add_argument("--start", type=float, default=0.0, help="first second to read")
+    parser.add_argument("--end", type=float, default=float("inf"), help="last second to read")
     args = parser.parse_args()
 
-    next_s = 0.0
+    next_s = args.start
     for frame in iter_video(args.video):
+        if frame.timestamp_s > args.end:
+            break
         if frame.timestamp_s >= next_s:
             elixir = read_elixir(frame.image)
             print(f"{frame.timestamp_s:7.2f} s  elixir {'?' if elixir is None else elixir}")
