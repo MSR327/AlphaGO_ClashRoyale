@@ -19,7 +19,7 @@ from cr_agent.capture.touches import Touch, parse_getevent
 from cr_agent.capture.video import iter_video
 
 # Where the four hand cards sit on a 1080 x 2400 recording: (left, top, right, bottom).
-CARD_TRAY = (200, 2040, 1080, 2250)
+CARD_TRAY = (230, 2000, 1050, 2310)
 
 
 @dataclass(frozen=True)
