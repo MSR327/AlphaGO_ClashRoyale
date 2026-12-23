@@ -164,6 +164,22 @@ Label-free checks for the hand reader, because the game's card cycle is strict: 
 four slots always hold four different cards from the deck, and the card that fills a
 slot after a play must be the one the next-card box showed before it.
 
+## Check on two dev matches not used for tuning
+
+Every frame of one Hog match (14 Dec) and one Goblins match (20 Nov), about 26,000
+frames:
+
+- Hand: no wrong card and no miss on about 73,400 readings of cards sitting still;
+  tapped cards missed 2.15% of the time, never more than 4 frames in a row; every
+  checked refill (90) agreed with the next-card box. The only wrong names were 8
+  readings after the match ended, over the empty arena.
+- Elixir: never too high, too low on 9 frames (1 to 3 at a time). Unknown on about 7%,
+  nearly all spend animations. On the Hog match, "Elixir bar is full!" made 120 frames
+  unknown where the answer was 10; the reader now reads that case as 10.
+- Both readers should only be asked during a match. Telling "a match is on screen"
+  comes with the timer reader (step 2c), and test scoring counts frames after the hand
+  leaves the screen separately.
+
 ## Study for this phase
 
 - **From scratch: broadcasting and vectorised NumPy** (carried over from Phase 1). Step

@@ -12,6 +12,11 @@ Two cases have no answer from one frame, and the reader returns None for them:
   "Max: 10" text sits there on every frame.)
 - No bar on screen (before and after the match): the segments match no reference colour.
 
+One case looks like "no bar" but isn't: at 10 elixir the game writes "Elixir bar is
+full!" over the bar, which makes some segments off-colour. If every segment that is
+not off-colour is bright purple (and there are at least FULL_MIN_FILLED of them), the
+bar is full and the answer is 10.
+
 Filling those gaps from the frames around them is state tracking's job, not this one's.
 
 All positions are for a 1080 x 2400 recording, measured on data/sync1.mp4
@@ -42,6 +47,8 @@ MAX_DISTANCE = 60.0
 # One segment can flash when it is earned, so it takes this many off-colour segments
 # to decide there is no bar on screen.
 MIN_OFF_COLOUR = 3
+# A full bar with its text drawn over it still shows at least this many purple segments.
+FULL_MIN_FILLED = 3
 
 # Rows just above the bar, where spend blocks stick out and nothing else is pink.
 # On sync1.mp4 plain frames light at most 8 pink columns here, spend blocks 138 or more.
@@ -96,11 +103,17 @@ def read_elixir(image: np.ndarray) -> int | None:
     Counts bright purple segments from the left and stops at the first one that isn't,
     so a stray bright patch further right can't add elixir.
     """
+    if spend_blocks_showing(image):
+        return None
     colours = segment_colours(image)
     nearest = np.sqrt(((colours[:, None, :] - REFERENCES[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
-    if (nearest > MAX_DISTANCE).sum() >= MIN_OFF_COLOUR or spend_blocks_showing(image):
-        return None
+    off_colour = nearest > MAX_DISTANCE
     filled = classify_segments(colours) == 0
+    if off_colour.sum() >= MIN_OFF_COLOUR:
+        on_colour_all_filled = bool(filled[~off_colour].all())
+        if on_colour_all_filled and (filled & ~off_colour).sum() >= FULL_MIN_FILLED:
+            return 10  # "Elixir bar is full!" drawn over a full bar
+        return None
     not_filled = np.flatnonzero(~filled)
     return int(not_filled[0]) if not_filled.size else 10
 

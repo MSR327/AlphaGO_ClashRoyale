@@ -84,3 +84,19 @@ def test_a_few_pink_pixels_above_the_bar_are_not_spend_blocks():
     image = painted_frame(4)
     image[SPEND_ROWS[0] : SPEND_ROWS[1], 500:505] = (240, 120, 240)
     assert read_elixir(image) == 4
+
+
+def test_a_full_bar_with_its_text_drawn_over_it_reads_10():
+    image = painted_frame(10)
+    _, left_edge = segment_span(3)
+    right_edge, _ = segment_span(8)
+    image[BAND_TOP:BAND_BOTTOM, left_edge:right_edge] = 255  # white "Elixir bar is full!"
+    assert read_elixir(image) == 10
+
+
+def test_text_over_a_bar_that_is_not_full_stays_unknown():
+    image = painted_frame(6)
+    _, left_edge = segment_span(3)
+    right_edge, _ = segment_span(7)  # covers segments 4 to 6; 7 to 10 stay empty
+    image[BAND_TOP:BAND_BOTTOM, left_edge:right_edge] = 255
+    assert read_elixir(image) is None
