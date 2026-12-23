@@ -19,7 +19,7 @@ note = "Looks like a real player. The mode also changes the cards."
 [[recording.match]]
 start_s = 307.0
 end_s = 534.0
-mode = "Trophy Road"
+mode = "Seasonal Trophy Road"
 opponent = "stranger"
 use = false
 note = "Mode and opponent are judged from the screen; it may have been a bot."
