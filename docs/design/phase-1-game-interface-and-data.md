@@ -1,6 +1,6 @@
 # Phase 1 design note: Game interface and data
 
-- **Status:** Draft (the capture interface in section 3 is a proposal for the owner to accept or change)
+- **Status:** Gate met on 2026-12-23. The recording manifest (requirement 6) is still to do.
 - **Question:** How does a program see and touch the game?
 - **Gate:** One full match recorded with synced frames and inputs.
 
