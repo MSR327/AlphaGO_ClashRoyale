@@ -13,6 +13,8 @@ from pathlib import Path
 
 DEFAULT_MANIFEST = Path("manifests/recordings.toml")
 OPPONENTS = ("bot", "friend", "stranger")
+# "test" matches are held out: never used while building or tuning a reader.
+SPLITS = ("dev", "test")
 
 
 @dataclass(frozen=True)
@@ -23,12 +25,17 @@ class Match:
     opponent: str  # "bot", "friend" or "stranger"
     use: bool  # any opponent is allowed for matches the owner played (ADR 0008)
     note: str = ""
+    split: str = "dev"
 
     def __post_init__(self) -> None:
         if not 0 <= self.start_s < self.end_s:
             raise ValueError(f"match must end after it starts: {self.start_s} to {self.end_s}")
         if self.opponent not in OPPONENTS:
             raise ValueError(f"unknown opponent: {self.opponent}")
+        if self.split not in SPLITS:
+            raise ValueError(f"unknown split: {self.split}")
+        if self.split == "test" and not self.use:
+            raise ValueError("a test match must be marked for use")
 
 
 @dataclass(frozen=True)
@@ -83,8 +90,13 @@ def main() -> None:
     problems = check_files(recordings, args.data_dir)
     for problem in problems:
         print(problem)
-    usable = sum(match.use for recording in recordings for match in recording.matches)
-    print(f"{len(recordings)} recordings, {usable} matches to use, {len(problems)} problems")
+    matches = [match for recording in recordings for match in recording.matches]
+    usable = sum(match.use for match in matches)
+    test = sum(match.split == "test" for match in matches)
+    print(
+        f"{len(recordings)} recordings, {usable} matches to use ({test} held out for testing), "
+        f"{len(problems)} problems"
+    )
     raise SystemExit(1 if problems else 0)
 
 

@@ -78,9 +78,11 @@ the test mostly checks frames the method has already seen, and the score comes o
 too high. So the held-out set is **whole matches** never used while building or
 tuning.
 
-Today only one match counts as data (`sync1.mp4`, Training Camp). That is enough to
-build and tune on, but not to test. We need at least one more Training Camp match,
-recorded the same way with the same deck, kept aside as the test match.
+The manifest marks held-out matches with `split = "test"`; every other match is
+`dev`, free to build and tune on. Under ADR 0008 the owner's own phone recordings count
+as data (27 files, 94 matches, 34 with this exact deck), so three full matches with the
+deck are held out: one Ranked and two Trophy Road, two of them with overtime. They have
+no touch logs, which testing doesn't need.
 
 Labels for the fixed regions can be a small text file per labelled frame (timer,
 elixir, hand), written while looking at the frame. Labelling arena units means drawing
