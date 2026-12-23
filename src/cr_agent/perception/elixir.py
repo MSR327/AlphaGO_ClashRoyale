@@ -13,11 +13,14 @@ Two cases have no answer from one frame, and the reader returns None for them:
 - No bar on screen (before and after the match): the segments match no reference colour.
 
 One case looks like "no bar" but isn't: at 10 elixir the game writes "Elixir bar is
-full!" over the bar, which makes some segments off-colour. If every segment that is
+full!" over the bar, or sweeps a light along it, which makes some segments off-colour. If every segment that is
 not off-colour is bright purple (and there are at least FULL_MIN_FILLED of them), the
 bar is full and the answer is 10.
 
 Filling those gaps from the frames around them is state tracking's job, not this one's.
+
+The reader does not know whether a match is on screen: dark blue menus often read as 0.
+Ask it only during a match (the timer reader decides that).
 
 All positions are for a 1080 x 2400 recording, measured on data/sync1.mp4
 (docs/design/phase-2-perception.md).

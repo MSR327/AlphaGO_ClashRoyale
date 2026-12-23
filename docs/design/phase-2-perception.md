@@ -174,8 +174,11 @@ frames:
   checked refill (90) agreed with the next-card box. The only wrong names were 8
   readings after the match ended, over the empty arena.
 - Elixir: never too high, too low on 9 frames (1 to 3 at a time). Unknown on about 7%,
-  nearly all spend animations. On the Hog match, "Elixir bar is full!" made 120 frames
-  unknown where the answer was 10; the reader now reads that case as 10.
+  nearly all spend animations. On the Hog match, "Elixir bar is full!" (and a light
+  sweeping along a full bar) made 120 frames unknown where the answer was 10; the
+  reader now reads that case as 10, with no other change on either match.
+- Off the battle screen the elixir reader often answers 0 (dark blue menus), so it
+  can't tell on its own whether a match is on screen.
 - Both readers should only be asked during a match. Telling "a match is on screen"
   comes with the timer reader (step 2c), and test scoring counts frames after the hand
   leaves the screen separately.
