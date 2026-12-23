@@ -1,6 +1,7 @@
 # Phase 2 design note: Perception
 
-- **Status:** Draft, waiting for the owner's answers to the questions at the end
+- **Status:** In progress. The state format is ADR 0007 (Proposed). All Phase 2 work goes
+  in one pull request, one commit per step.
 - **Question:** How do we turn pixels into a game state?
 - **Gate:** State matches hand labels on held-out frames, at an agreed target.
 
@@ -29,7 +30,8 @@ what was seen, which is state tracking, a later step.
 Left out for now: unit health, spells in flight, and emotes. Add them only when a later
 phase shows it needs them.
 
-The format becomes ADR 0007 once the owner has reacted to it.
+The format is recorded in ADR 0007 (Proposed); it is easy to change while nothing
+reads it yet.
 
 ## The main idea: two kinds of reading
 
@@ -129,15 +131,24 @@ generated dataset of about 150 unit types. Its dataset is public
   full size, and the detector can shrink its input itself. Revisit if disk space or
   decode speed becomes a problem.
 
-## Questions for the owner
+## Gate targets
 
-Please give your own guess first, even a rough one; there is no wrong answer.
+Measured on the test match, which is never used while building or tuning:
 
-1. **How would you read the elixir bar?** Look at a frame from `sync1.mp4` and say what
-   you would measure. (This is step 2a's exercise.)
-2. **The gate target.** What accuracy is good enough to build a bot on? My suggestion
-   for the fixed regions: elixir exact on 95% of test frames, hand cards right on 99% of
-   slots, timer right on 99%. The unit target is set in the 2d addendum.
-3. **The deck.** Which deck was in the `sync1.mp4` match? Reading the hand assumes one
-   fixed deck of 8 cards, and the test match must use the same one.
-4. **The state table above.** Anything you would add or drop?
+| Part | Target |
+| --- | --- |
+| Own elixir | exact on 95% of labelled frames |
+| Own hand | right on 99% of card slots |
+| Timer | right on 99% of labelled frames |
+| Towers | standing or destroyed right on 99% of labelled frames |
+| Arena units | set in the 2d addendum |
+
+These are a starting point. If a target turns out too easy or too hard to judge, we
+change it here and say why.
+
+## Still open
+
+1. **The deck** used in the `sync1.mp4` match. Reading the hand assumes one fixed deck
+   of 8 cards, and the test match must use the same one.
+2. **The owner's guess for reading the elixir bar** (step 2a's exercise): looking at
+   one frame, what would you measure to know how much elixir there is?
