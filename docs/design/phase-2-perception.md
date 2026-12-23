@@ -178,11 +178,32 @@ frame so Phase 3 can choose.
 
 ## Deck
 
-Hog Rider with Earthquake, Firecracker and Mighty Miner (the owner's Hog Cycle
-variant), used in the `sync1.mp4` match. The test match must use the same deck. The
-other four cards are listed here once read off the recording.
+The owner's Hog Cycle variant, used in the `sync1.mp4` match and read off the
+recording (printed costs in brackets): Hog Rider (4), Mighty Miner (4), Firecracker (3),
+Cannon (3), Earthquake (3), Barbarian Barrel (2), Skeletons (1), Ice Spirit (1).
+Firecracker and Cannon also appear evolved. The test match must use the same deck.
+
+Two things this deck adds to the screen, not yet in the state: the Mighty Miner's
+ability button (costs 1 elixir, sits outside the card tray, so the touch log's card
+presses miss it) and the evolution charge marks on cards. Both are candidates for the
+state once Phase 3 shows whether the bot needs them.
+
+## What the elixir bar looks like (measured on sync1.mp4)
+
+- The bar runs from x 294 to about 1045, y 2334 to 2378. Segment k ends near
+  x = 294 + 74.7 k.
+- An earned segment turns bright purple (RGB about 200, 32, 208) all at once. The one
+  being earned shows a dim blue block (48, 75, 153) sliding across it; the rest are dark
+  blue (2, 48, 117). The colours stay the same in double elixir.
+- The white digit and its outline (x 302 to 343) cover the middle of segment 1, so the
+  reader samples that segment right of the digit.
+- Short animations (a flash on a new segment, cards flying past) can fool one frame.
+- Elixir never reached 10 in this match, so a full bar is not yet seen.
+- Refill: about 2.8 s per elixir, and 1.4 s in the last minute and in overtime. These
+  were read off a few frames, not yet measured carefully.
 
 ## Still open
 
-- **The full list of 8 cards**, read off the recording.
-- **The refill rates**, measured as above.
+- **The refill rates**, measured carefully as above.
+- **Hand labels** for step 2a's accuracy, and the second Training Camp match for the
+  test set.
