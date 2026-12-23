@@ -4,6 +4,15 @@ The bar has 10 segments. A segment that is fully earned turns bright purple all 
 once; the one being earned shows a dim blue block sliding across it; the rest are dark
 blue. So the whole-number elixir is the count of bright purple segments from the left.
 
+Two cases have no answer from one frame, and the reader returns None for them:
+
+- Just after a card is played, pink blocks pop up over the bar, one per elixir spent,
+  for about a third of a second. They look like earned segments. They stick out below
+  the bar, which is how we spot them.
+- No bar on screen (before and after the match): the segments match no reference colour.
+
+Filling those gaps from the frames around them is state tracking's job, not this one's.
+
 All positions are for a 1080 x 2400 recording, measured on data/sync1.mp4
 (docs/design/phase-2-perception.md).
 
@@ -27,6 +36,13 @@ FILLED = (200, 32, 208)
 CHARGING = (48, 75, 153)
 EMPTY = (2, 48, 117)
 REFERENCES = np.array([FILLED, CHARGING, EMPTY], dtype=np.float32)
+# A segment further than this from every reference is not part of a bar.
+MAX_DISTANCE = 60.0
+
+# Rows just below the bar, where spend blocks stick out and the bar itself never reaches.
+SPEND_ROWS = (2380, 2383)
+# How many columns along the bar must look pink there before we call it a spend block.
+SPEND_MIN_COLUMNS = 20
 
 
 def sample_columns() -> list[tuple[int, int]]:
@@ -55,13 +71,31 @@ def classify_segments(colours: np.ndarray) -> np.ndarray:
     return distances.argmin(axis=1)
 
 
-def read_elixir(image: np.ndarray) -> int:
-    """Whole-number elixir, 0 to 10, from one 1080 x 2400 RGB frame.
+def looks_pink(pixels: np.ndarray) -> np.ndarray:
+    """True where a pixel is pink or purple: strong red and blue, weak green."""
+    rgb = pixels.astype(np.int16)
+    red, green, blue = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    return (red > 140) & (blue > 140) & (green < red - 60)
+
+
+def spend_blocks_showing(image: np.ndarray) -> bool:
+    """True if a card's spend blocks are popping up over the bar."""
+    strip = image[SPEND_ROWS[0] : SPEND_ROWS[1], BAR_LEFT : round(BAR_LEFT + 10 * SEGMENT_W)]
+    pink_columns = looks_pink(strip).any(axis=0)
+    return int(pink_columns.sum()) >= SPEND_MIN_COLUMNS
+
+
+def read_elixir(image: np.ndarray) -> int | None:
+    """Whole-number elixir, 0 to 10, from one 1080 x 2400 RGB frame, or None if unknown.
 
     Counts bright purple segments from the left and stops at the first one that isn't,
     so a stray bright patch further right can't add elixir.
     """
-    filled = classify_segments(segment_colours(image)) == 0
+    colours = segment_colours(image)
+    nearest = np.sqrt(((colours[:, None, :] - REFERENCES[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
+    if (nearest > MAX_DISTANCE).any() or spend_blocks_showing(image):
+        return None
+    filled = classify_segments(colours) == 0
     not_filled = np.flatnonzero(~filled)
     return int(not_filled[0]) if not_filled.size else 10
 
@@ -77,7 +111,8 @@ def main() -> None:
     next_s = 0.0
     for frame in iter_video(args.video):
         if frame.timestamp_s >= next_s:
-            print(f"{frame.timestamp_s:7.2f} s  elixir {read_elixir(frame.image)}")
+            elixir = read_elixir(frame.image)
+            print(f"{frame.timestamp_s:7.2f} s  elixir {'?' if elixir is None else elixir}")
             next_s += args.every
 
 

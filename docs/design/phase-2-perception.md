@@ -198,6 +198,19 @@ state once Phase 3 shows whether the bot needs them.
 - The white digit and its outline (x 302 to 343) cover the middle of segment 1, so the
   reader samples that segment right of the digit.
 - Short animations (a flash on a new segment, cards flying past) can fool one frame.
+- **Spend blocks.** When a card is played, pink blocks pop up over the bar for about a
+  third of a second, one per elixir spent. They look like earned segments: the first
+  reader counted them, which made 3.4% of match frames read too high, all right after a
+  play. They stick out below the bar, so the reader now spots them and answers
+  "unknown" instead. Frames with no bar (before and after the match) are "unknown" too,
+  not 0.
+- For a few frames after a play the bar snaps back and regrows, and the reading can be
+  one too low. Not fixed yet.
+
+Scoring with "unknown": the elixir target counts only frames where the reader gives a
+number, and we report separately how many frames it left unknown. A reader that says
+"unknown" a lot would game the target, so that share must stay small (under 5% of
+match frames). Unknown frames are filled in later by the refill-rate prediction above.
 - Elixir never reached 10 in this match, so a full bar is not yet seen.
 - Refill: about 2.8 s per elixir, and 1.4 s in the last minute and in overtime. These
   were read off a few frames, not yet measured carefully.

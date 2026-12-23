@@ -11,6 +11,7 @@ from cr_agent.perception.elixir import (
     EMPTY,
     FILLED,
     SEGMENT_W,
+    SPEND_ROWS,
     read_elixir,
     sample_columns,
 )
@@ -57,3 +58,21 @@ def test_samples_sit_inside_their_segment_and_miss_the_digit():
         seg_left, seg_right = segment_span(k)
         assert seg_left <= left < right <= seg_right
         assert left >= DIGIT[1] or right <= DIGIT[0]
+
+
+def test_spend_blocks_below_the_bar_make_the_reading_unknown():
+    image = painted_frame(4)
+    left, _ = segment_span(1)
+    _, right = segment_span(4)
+    image[SPEND_ROWS[0] : SPEND_ROWS[1], left:right] = (240, 120, 240)
+    assert read_elixir(image) is None
+
+
+def test_a_frame_with_no_bar_is_unknown_not_zero():
+    assert read_elixir(np.zeros((2400, 1080, 3), dtype=np.uint8)) is None
+
+
+def test_a_few_pink_pixels_below_the_bar_are_not_spend_blocks():
+    image = painted_frame(4)
+    image[SPEND_ROWS[0] : SPEND_ROWS[1], 500:505] = (240, 120, 240)
+    assert read_elixir(image) == 4
