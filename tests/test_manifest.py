@@ -1,0 +1,59 @@
+"""Tests for cr_agent.capture.manifest."""
+
+from pathlib import Path
+
+import pytest
+
+from cr_agent.capture.manifest import check_files, load_manifest, sha256_of
+
+REPO_MANIFEST = Path(__file__).parents[1] / "manifests" / "recordings.toml"
+
+
+def write(tmp_path, opponent="bot", use="true", sha="abc", start=1.0):
+    path = tmp_path / "recordings.toml"
+    path.write_text(f"""
+[[recording]]
+video = "a.mp4"
+sha256 = "{sha}"
+
+[[recording.match]]
+start_s = {start}
+end_s = 2.0
+mode = "Training Camp"
+opponent = "{opponent}"
+use = {use}
+""")
+    return path
+
+
+def test_load_reads_recordings_and_matches(tmp_path):
+    [recording] = load_manifest(write(tmp_path))
+    assert recording.video == "a.mp4"
+    assert recording.matches[0].opponent == "bot"
+    assert recording.touch_log is None
+
+
+def test_a_match_against_a_stranger_cannot_be_used(tmp_path):
+    with pytest.raises(ValueError):
+        load_manifest(write(tmp_path, opponent="stranger"))
+    load_manifest(write(tmp_path, opponent="stranger", use="false"))  # listing it is fine
+
+
+def test_a_match_must_end_after_it_starts(tmp_path):
+    with pytest.raises(ValueError):
+        load_manifest(write(tmp_path, start=3.0))
+
+
+def test_check_files_reports_missing_and_changed_files(tmp_path):
+    video = tmp_path / "a.mp4"
+    video.write_bytes(b"video")
+    recordings = load_manifest(write(tmp_path, sha=sha256_of(video)))
+    assert check_files(recordings, tmp_path) == []
+    video.write_bytes(b"edited")
+    assert check_files(recordings, tmp_path) == ["a.mp4: contents differ from the manifest"]
+    video.unlink()
+    assert check_files(recordings, tmp_path) == ["a.mp4: missing"]
+
+
+def test_the_repository_manifest_loads():
+    assert load_manifest(REPO_MANIFEST)
