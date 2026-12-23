@@ -132,6 +132,24 @@ elixir with small classifiers, and finds units with YOLOv8 detectors trained on 
 generated dataset of about 150 unit types. Its dataset is public
 (github.com/wty-yy/Clash-Royale-Detection-Dataset).
 
+## What the hand looks like (measured on dev matches)
+
+- Four 150 x 150 slots at y 2092 to 2242 (x from 262, 465, 668, 871) and a 72 x 68
+  next-card box at (65, 2279). The same in sync1.mp4 and the phone recordings.
+- A card we can't afford loses its colour, and a light veil covers the share of the
+  cost still missing. So the reader compares grey pictures after taking out brightness
+  and contrast (normalized correlation), rather than raw colours.
+- After a play the slot is empty for about 1.5 s, then the new card slides in from the
+  left in about 0.25 s. A tapped card rises 32 px; a dragged card leaves with the
+  finger. In all these moments the reader should answer "no card" rather than guess.
+- Firecracker and Cannon have evolved looks, kept as extra references for the same card.
+- About 33 of the phone matches use Goblins in place of Skeletons, so Goblins has a
+  reference too.
+
+Label-free checks for the hand reader, because the game's card cycle is strict: the
+four slots always hold four different cards from the deck, and the card that fills a
+slot after a play must be the one the next-card box showed before it.
+
 ## Study for this phase
 
 - **From scratch: broadcasting and vectorised NumPy** (carried over from Phase 1). Step

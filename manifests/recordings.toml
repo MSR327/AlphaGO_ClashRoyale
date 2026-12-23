@@ -305,7 +305,7 @@ end_s = 270.0
 mode = "Ranked"
 opponent = "stranger"
 use = true
-note = "Hog with Goblins; briefly covered by a menu"
+note = "Hog with Goblins; game reloaded mid-match, no hand shown for about 15 s"
 
 [[recording.match]]
 start_s = 314.0
@@ -313,7 +313,7 @@ end_s = 502.0
 mode = "Ranked"
 opponent = "stranger"
 use = true
-note = "Hog with Goblins; overtime; briefly covered by a menu"
+note = "Hog with Goblins; overtime; game reloaded mid-match, no hand shown for about 15 s"
 
 [[recording.match]]
 start_s = 520.0
@@ -811,7 +811,7 @@ end_s = 784.0
 mode = "December holiday event"
 opponent = "stranger"
 use = true
-note = "Hog exact; briefly covered by a menu; normal rules (owner, 2026-12-23)"
+note = "Hog exact; game reloaded mid-match, no hand shown for about 15 s; normal rules (owner, 2026-12-23)"
 
 [[recording]]
 video = "phone_recordings/Screenrecording_20261220_191800_com.supercell.clashroyale.mp4"  # 2026-12-20, 2376.3 s, 1080x2400
