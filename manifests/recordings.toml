@@ -1,0 +1,39 @@
+# Recordings used by this project. The files themselves stay in data/, out of git.
+# Format: docs/adr/0006-recording-manifest.md
+# Check the files: uv run python -m cr_agent.capture.manifest
+#
+# Times are seconds from the start of the video, read by eye and approximate.
+
+[[recording]]
+video = "match1.mp4"  # recorded 2026-12-22, 551.6 s, 30575 frames, 1080x2400
+sha256 = "57a3f0103e93a284edd6586fa5b5f1a3df91937bb0bed32976a20e109afe453c"
+
+[[recording.match]]
+start_s = 75.0
+end_s = 284.0
+mode = "Legends of C.H.A.O.S."
+opponent = "stranger"
+use = false
+note = "Looks like a real player. The mode also changes the cards."
+
+[[recording.match]]
+start_s = 307.0
+end_s = 534.0
+mode = "Seasonal Trophy Road"
+opponent = "stranger"
+use = false
+note = "Mode and opponent are judged from the screen; it may have been a bot."
+
+[[recording]]
+video = "sync1.mp4"  # recorded 2026-12-23, 280.7 s, 16777 frames, 1080x2400
+sha256 = "a89cc3f63d2c66c7f23c373108e91d465fc977620dd20e462a17da6b5e13e689"
+touch_log = "sync1_touches.txt"  # 8120 lines
+touch_log_sha256 = "e2f2fb57c61fe6c92177f0efa27fbeec691a06aa3f26314b1259fba8b357f9ce"
+offset_s = 15121.630
+
+[[recording.match]]
+start_s = 54.5
+end_s = 255.5
+mode = "Training Camp"
+opponent = "bot"
+use = true

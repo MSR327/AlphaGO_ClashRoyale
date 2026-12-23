@@ -1,6 +1,6 @@
 # Phase 1 design note: Game interface and data
 
-- **Status:** Gate met on 2026-12-23. The recording manifest (requirement 6) is still to do.
+- **Status:** Gate met on 2026-12-23. The recording manifest (requirement 6) is in `manifests/` (ADR 0006).
 - **Question:** How does a program see and touch the game?
 - **Gate:** One full match recorded with synced frames and inputs.
 
