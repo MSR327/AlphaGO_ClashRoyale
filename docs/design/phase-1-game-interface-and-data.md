@@ -94,9 +94,7 @@ From the learning plan, each with a small exercise in this codebase:
 
 ## Open questions
 
-- How do we record touches in a way that lines up with the video? `getevent`
-  timestamps come from the phone's clock, scrcpy's from the encoder, and the two have
-  to be related.
+- Touch logging and alignment: see ADR 0005. Still open: how accurate the estimate is.
 - Does the recording keep the full 1080 x 2400 frame, or do we ask scrcpy to downscale
   (it has `--max-size`)? That trades disk space and decode speed against how small the
   troops and the elixir bar get. Compare on a real recording before deciding.
