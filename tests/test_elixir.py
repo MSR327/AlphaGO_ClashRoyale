@@ -33,6 +33,7 @@ def painted_frame(elixir: int, charge: float = 0.0) -> np.ndarray:
         if k == elixir + 1:
             bar[:, left : left + round(charge * (right - left))] = CHARGING
     bar[:, DIGIT[0] : DIGIT[1]] = 255
+    image[2380:2383, 294:400:3] = (246, 127, 243)  # the pink "Max: 10" text under the bar
     return image
 
 
@@ -60,7 +61,7 @@ def test_samples_sit_inside_their_segment_and_miss_the_digit():
         assert left >= DIGIT[1] or right <= DIGIT[0]
 
 
-def test_spend_blocks_below_the_bar_make_the_reading_unknown():
+def test_spend_blocks_above_the_bar_make_the_reading_unknown():
     image = painted_frame(4)
     left, _ = segment_span(1)
     _, right = segment_span(4)
@@ -72,7 +73,14 @@ def test_a_frame_with_no_bar_is_unknown_not_zero():
     assert read_elixir(np.zeros((2400, 1080, 3), dtype=np.uint8)) is None
 
 
-def test_a_few_pink_pixels_below_the_bar_are_not_spend_blocks():
+def test_one_flashing_segment_does_not_mean_no_bar():
+    image = painted_frame(5)
+    left, right = segment_span(5)
+    image[BAND_TOP:BAND_BOTTOM, left:right] = 255
+    assert read_elixir(image) is not None
+
+
+def test_a_few_pink_pixels_above_the_bar_are_not_spend_blocks():
     image = painted_frame(4)
     image[SPEND_ROWS[0] : SPEND_ROWS[1], 500:505] = (240, 120, 240)
     assert read_elixir(image) == 4

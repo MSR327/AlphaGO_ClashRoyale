@@ -201,9 +201,12 @@ state once Phase 3 shows whether the bot needs them.
 - **Spend blocks.** When a card is played, pink blocks pop up over the bar for about a
   third of a second, one per elixir spent. They look like earned segments: the first
   reader counted them, which made 3.4% of match frames read too high, all right after a
-  play. They stick out below the bar, so the reader now spots them and answers
-  "unknown" instead. Frames with no bar (before and after the match) are "unknown" too,
-  not 0.
+  play. They stick out above the bar, so the reader spots them there and answers
+  "unknown" instead. (A first try looked below the bar, where the pink "Max: 10" text
+  made every frame unknown.) Frames with no bar (before and after the match) are
+  "unknown" too, not 0. On sync1.mp4 this leaves 0 frames too high, 5 too low and 5.9%
+  unknown, all during spend animations. The thresholds were set on this same match, so
+  only the test match can say how well it really works.
 - For a few frames after a play the bar snaps back and regrows, and the reading can be
   one too low. Not fixed yet.
 

@@ -7,8 +7,9 @@ blue. So the whole-number elixir is the count of bright purple segments from the
 Two cases have no answer from one frame, and the reader returns None for them:
 
 - Just after a card is played, pink blocks pop up over the bar, one per elixir spent,
-  for about a third of a second. They look like earned segments. They stick out below
-  the bar, which is how we spot them.
+  for about a third of a second. They look like earned segments. They stick out above
+  the bar, which is how we spot them. (Below the bar would not work: the pink
+  "Max: 10" text sits there on every frame.)
 - No bar on screen (before and after the match): the segments match no reference colour.
 
 Filling those gaps from the frames around them is state tracking's job, not this one's.
@@ -36,11 +37,15 @@ FILLED = (200, 32, 208)
 CHARGING = (48, 75, 153)
 EMPTY = (2, 48, 117)
 REFERENCES = np.array([FILLED, CHARGING, EMPTY], dtype=np.float32)
-# A segment further than this from every reference is not part of a bar.
+# A segment further than this from every reference is off-colour.
 MAX_DISTANCE = 60.0
+# One segment can flash when it is earned, so it takes this many off-colour segments
+# to decide there is no bar on screen.
+MIN_OFF_COLOUR = 3
 
-# Rows just below the bar, where spend blocks stick out and the bar itself never reaches.
-SPEND_ROWS = (2380, 2383)
+# Rows just above the bar, where spend blocks stick out and nothing else is pink.
+# On sync1.mp4 plain frames light at most 8 pink columns here, spend blocks 138 or more.
+SPEND_ROWS = (2330, 2332)
 # How many columns along the bar must look pink there before we call it a spend block.
 SPEND_MIN_COLUMNS = 20
 
@@ -93,7 +98,7 @@ def read_elixir(image: np.ndarray) -> int | None:
     """
     colours = segment_colours(image)
     nearest = np.sqrt(((colours[:, None, :] - REFERENCES[None, :, :]) ** 2).sum(axis=2)).min(axis=1)
-    if (nearest > MAX_DISTANCE).any() or spend_blocks_showing(image):
+    if (nearest > MAX_DISTANCE).sum() >= MIN_OFF_COLOUR or spend_blocks_showing(image):
         return None
     filled = classify_segments(colours) == 0
     not_filled = np.flatnonzero(~filled)
