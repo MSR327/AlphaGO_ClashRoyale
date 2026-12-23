@@ -3,7 +3,8 @@
 A long-term research and learning project: build an agent that plays Clash Royale
 from the screen, the way a person does, and learn the ideas behind it along the way.
 
-**Status:** Phase 1 (Game interface and data) has passed its gate. Phase 2 (Perception) is next.
+**Status:** Phase 2 (Perception) has started: its [design note](docs/design/phase-2-perception.md)
+is a draft waiting for review. Phase 1 passed its gate on 2026-12-23.
 Nothing plays the game yet.
 
 ## How this project works
