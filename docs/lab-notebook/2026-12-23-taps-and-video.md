@@ -20,10 +20,18 @@ Training Camp session, then compared the two.
 - The first tray box cut off the bottom of the cards. With left 230, top 2000, right
   1050, bottom 2310 the offset was the same and 42 of 45 presses matched.
 
+## Gate check
+`data/sync1.mp4` holds one complete Training Camp match against the bot, from about
+54.5 s to 255.5 s (overtime, won 2-1). The log has 38 card placements (26 drags, 12
+taps), all inside the match, and in the video each card leaves the hand. This meets the
+Phase 1 gate: one full match recorded with synced frames and inputs.
+
+Still open: the manifest of recordings (design note, requirement 6), and checking the
+offset against something other than the card tray.
+
 ## What I learned
 The video file does not keep the phone's clock, so the two have to be tied together by
 something visible.
 
 ## Next
-Check how accurate the offset is with something other than the card tray, then record
-a full match with its touch log.
+The manifest of recordings, then the Phase 2 (Perception) design note.
