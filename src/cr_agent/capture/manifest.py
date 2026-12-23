@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 DEFAULT_MANIFEST = Path("manifests/recordings.toml")
-ALLOWED_OPPONENTS = ("bot", "friend")  # the README ground rules
+OPPONENTS = ("bot", "friend", "stranger")
 
 
 @dataclass(frozen=True)
@@ -21,16 +21,14 @@ class Match:
     end_s: float
     mode: str
     opponent: str  # "bot", "friend" or "stranger"
-    use: bool
+    use: bool  # any opponent is allowed for matches the owner played (ADR 0008)
     note: str = ""
 
     def __post_init__(self) -> None:
         if not 0 <= self.start_s < self.end_s:
             raise ValueError(f"match must end after it starts: {self.start_s} to {self.end_s}")
-        if self.opponent not in (*ALLOWED_OPPONENTS, "stranger"):
+        if self.opponent not in OPPONENTS:
             raise ValueError(f"unknown opponent: {self.opponent}")
-        if self.use and self.opponent not in ALLOWED_OPPONENTS:
-            raise ValueError(f"a match against a {self.opponent} must not be used")
 
 
 @dataclass(frozen=True)

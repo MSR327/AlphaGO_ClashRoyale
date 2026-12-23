@@ -60,10 +60,13 @@ not manage. On a Mac: `brew install scrcpy` and `brew install --cask android-pla
 ## Ground rules
 
 - **Terms of service.** Supercell's terms prohibit bots, automation software and
-  emulators. This project uses a separate throwaway account, plays only against the
-  built-in training AI or consenting friends, never ranked or tournament play, and
-  does most of its work offline on recorded matches. It is not distributed as a
-  usable bot.
+  emulators. When the agent plays, it uses a separate throwaway account and plays
+  only against the built-in training AI or consenting friends, never ranked or
+  tournament play. Most work is offline on recorded matches. It is not distributed as
+  a usable bot.
+- **Recorded data** can be any match the owner played themselves, against anyone
+  (ADR 0008), except special modes with different rules. Opponents' names are hidden
+  in anything shared.
 - **Data stays out of git.** Recordings and datasets live under `data/` (ignored)
   and are tracked by manifest.
 - **Every experiment is reproducible** from a commit hash plus a config file.

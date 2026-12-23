@@ -14,15 +14,15 @@ end_s = 284.0
 mode = "Legends of C.H.A.O.S."
 opponent = "stranger"
 use = false
-note = "Looks like a real player. The mode also changes the cards."
+note = "A special mode that changes the cards, so left out (ADR 0008)."
 
 [[recording.match]]
 start_s = 307.0
 end_s = 534.0
 mode = "Seasonal Trophy Road"
 opponent = "stranger"
-use = false
-note = "Mode and opponent are judged from the screen; it may have been a bot."
+use = true
+note = "Played by the owner, so usable under ADR 0008. Mode and opponent judged from the screen; deck not checked."
 
 [[recording]]
 video = "sync1.mp4"  # recorded 2026-12-23, 280.7 s, 16777 frames, 1080x2400
