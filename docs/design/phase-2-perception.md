@@ -93,6 +93,20 @@ appears at that spot. So each placement gives a partly labelled frame for nothin
 "our Hog Rider, near this tile, at this time". It covers only our own units, but it
 can check the detector and seed its training set.
 
+### A second way to know the elixir
+
+The owner's idea: elixir refills at a known rate, faster late in the match (double
+elixir, then more in overtime). So we can also *predict* the elixir from the clock:
+start at the known amount, add the refill rate times the time passed, and subtract the
+cost of each card played (the touch log says when, the hand reader says which card).
+This prediction and the bar reading come from different evidence, so where they
+disagree one of them is wrong, which makes it a check that needs no hand labels. It
+also gives a value between frames, which is how state tracking will later fill in the
+opponent's elixir, which no frame shows.
+
+The refill rates are measured on the recording rather than taken from memory: count
+the frames between whole-number steps of the bar while no card is played.
+
 ## Plan
 
 Smallest working loop first: each step reads one part of the state, on real frames,
@@ -146,9 +160,29 @@ Measured on the test match, which is never used while building or tuning:
 These are a starting point. If a target turns out too easy or too hard to judge, we
 change it here and say why.
 
+## How many frames per second perception needs
+
+Asked by the owner. Different parts change at different speeds:
+
+- Elixir rises by one about every few seconds at the slowest rate, and a card play
+  changes the hand once. A few frames per second is plenty for these.
+- Units move continuously, and a fast troop crosses a tile in well under a second. The
+  bot needs to see a push early enough to answer it.
+- Each frame read costs time. The Mac must read a frame before the next one arrives,
+  so the rate we can afford depends on how long the detector takes (measured in 2d).
+
+So the answer is set by the slowest reader, the detector, and by how fast the bot must
+react, which is the latency budget set in Phase 3. For now we read every frame of the
+recordings offline, where speed doesn't matter, and measure each reader's time per
+frame so Phase 3 can choose.
+
+## Deck
+
+Hog Rider with Earthquake, Firecracker and Mighty Miner (the owner's Hog Cycle
+variant), used in the `sync1.mp4` match. The test match must use the same deck. The
+other four cards are listed here once read off the recording.
+
 ## Still open
 
-1. **The deck** used in the `sync1.mp4` match. Reading the hand assumes one fixed deck
-   of 8 cards, and the test match must use the same one.
-2. **The owner's guess for reading the elixir bar** (step 2a's exercise): looking at
-   one frame, what would you measure to know how much elixir there is?
+- **The full list of 8 cards**, read off the recording.
+- **The refill rates**, measured as above.
