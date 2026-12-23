@@ -43,10 +43,10 @@ SLOTS = (
 )
 NEXT_BOX = (65, 2279, 137, 2347)
 
-# Below this median tile correlation the slot is treated as holding no card. On the dev
-# matches empty slots scored at most 0.09 and still cards far above; 0.2 to 0.4 all
-# gave the same result.
-MIN_SCORE = 0.3
+# Below this median tile correlation the slot is treated as holding no card. On four dev
+# matches empty slots scored at most 0.14 and still cards at least 0.42 (0.31 under the
+# "No card selected" banner). 0.35 also drops the two cards misread while flying in.
+MIN_SCORE = 0.35
 GRID = 5  # tiles per side
 SPREAD_FLOOR = 3.0  # added to each tile's spread, so flat tiles don't blow up
 SELECTED_RISE = 32  # pixels a tapped card rises

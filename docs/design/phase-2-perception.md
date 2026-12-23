@@ -139,8 +139,9 @@ generated dataset of about 150 unit types. Its dataset is public
 - A card we can't afford loses its colour, and a light veil covers the share of the
   cost still missing. So the reader compares grey pictures after taking out brightness
   and contrast (normalized correlation), rather than raw colours.
-- After a play the slot is empty for about 1.5 s, then the new card slides in from the
-  left in about 0.25 s. A tapped card rises 32 px; a dragged card leaves with the
+- After a play the slot is empty for about 1.5 s, then the new card flies in from the
+  next-card box, small and growing, passing over other slots, and settles in about
+  0.25 s. A tapped card rises 32 px; a dragged card leaves with the
   finger. In all these moments the reader should answer "no card" rather than guess.
 - A red "No card selected" banner can lie across the cards for about 2 s.
 - First result, whole-card correlation at threshold 0.6 on four dev matches (about
@@ -150,6 +151,11 @@ generated dataset of about 150 unit types. Its dataset is public
   whose veil edge outweighed the faint picture. Second version: correlate a 5 x 5 grid
   of tiles and take the median, and retry a slot 32 px higher. Offline on a sample, this
   missed 0.3% of greyed cards instead of 29%, with no wrong cards.
+- Second version on the same four matches, every frame, threshold 0.35: "no card" on
+  7 to 10% of slot readings, nearly all truly empty slots or cards in flight; 4 misses in
+  about 126,800 readings of cards sitting still, none wrong; the next-card box never
+  wrong or missed; all 130 refills agree with the next-card box. The method was chosen
+  on these matches, so two other dev matches check it before the test matches do.
 - Firecracker and Cannon have evolved looks, kept as extra references for the same card.
 - About 33 of the phone matches use Goblins in place of Skeletons, so Goblins has a
   reference too.
