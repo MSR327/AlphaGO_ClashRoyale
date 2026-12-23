@@ -204,8 +204,10 @@ state once Phase 3 shows whether the bot needs them.
   play. They stick out above the bar, so the reader spots them there and answers
   "unknown" instead. (A first try looked below the bar, where the pink "Max: 10" text
   made every frame unknown.) Frames with no bar (before and after the match) are
-  "unknown" too, not 0. On sync1.mp4 this leaves 0 frames too high, 5 too low and 5.9%
-  unknown, all during spend animations. The thresholds were set on this same match, so
+  "unknown" too, not 0. On sync1.mp4's 12,050 match frames this leaves 0 frames too
+  high, 5 too low (0.04%) and 717 unknown (5.95%). Every unknown falls in one of 38
+  short bursts (at most 0.3 s), one per card played, or as the match ends; no steady
+  frame is unknown. The thresholds were set on this same match, so
   only the test match can say how well it really works.
 - For a few frames after a play the bar snaps back and regrows, and the reading can be
   one too low. Not fixed yet.
@@ -213,7 +215,9 @@ state once Phase 3 shows whether the bot needs them.
 Scoring with "unknown": the elixir target counts only frames where the reader gives a
 number, and we report separately how many frames it left unknown. A reader that says
 "unknown" a lot would game the target, so that share must stay small (under 5% of
-match frames). Unknown frames are filled in later by the refill-rate prediction above.
+match frames). On sync1.mp4 it is 5.95%, just over, and all of it is spend animations,
+which can't be read from one frame. Whether the limit should allow for those is decided
+on the test match. Unknown frames are filled in later by the refill-rate prediction above.
 - Elixir never reached 10 in this match, so a full bar is not yet seen.
 - Refill: about 2.8 s per elixir, and 1.4 s in the last minute and in overtime. These
   were read off a few frames, not yet measured carefully.
