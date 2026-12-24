@@ -4,11 +4,11 @@ import numpy as np
 import pytest
 
 from cr_agent.perception.towers import (
+    KING,
     KING_BADGE_X,
     KING_BADGE_X_WITH_BAR,
-    KING_BAR_ROWS,
+    KING_BAR_FROM_BADGE,
     KING_BAR_SHIFT_Y,
-    KING_BAR_X,
     OUR_EMPTY,
     OUR_FILL,
     PRINCESS,
@@ -57,7 +57,7 @@ def full_board(health=0.6):
         y = place.badge_y_range[0] + 8
         paint(image, badge("princess"), place.badge_x, y)
         rows = (y + place.bar_rows[0], y + place.bar_rows[1])
-        paint_bar(image, rows, (place.bar_x[0] + 4, place.bar_x[1]), health, place.ours)
+        paint_bar(image, rows, (place.bar_x[0] + 6, place.bar_x[1]), health, place.ours)
     paint(image, badge("king"), KING_BADGE_X, 150)
     paint(image, badge("king"), KING_BADGE_X, 1736)
     return image
@@ -85,7 +85,17 @@ def test_a_king_with_an_open_bar_reads_its_health(badges):
     image[1700:1800, 400:700] = 0  # take away the badge-only look
     y = 1736 + KING_BAR_SHIFT_Y
     paint(image, badge("king_bar"), KING_BADGE_X_WITH_BAR, y)
-    rows = (y + KING_BAR_ROWS[0], y + KING_BAR_ROWS[1])
-    paint_bar(image, rows, KING_BAR_X, 0.3, ours=True)
+    bar_rows = KING["our_king"][1]
+    rows = (y + bar_rows[0], y + bar_rows[1])
+    left = KING_BADGE_X_WITH_BAR + KING_BAR_FROM_BADGE[0]
+    bar_x = (left, KING_BADGE_X_WITH_BAR + KING_BAR_FROM_BADGE[1])
+    paint_bar(image, rows, (left + 10, bar_x[1]), 0.3, ours=True)
     king = read_towers(image, badges)["our_king"]
     assert king.standing and king.health == pytest.approx(0.3, abs=0.05)
+
+
+def test_a_covered_king_badge_still_counts_as_standing(badges):
+    image = full_board()
+    image[1700:1800, 400:700] = (120, 110, 100)  # the emote menu, say
+    king = read_towers(image, badges)["our_king"]
+    assert king.standing and king.health is None
