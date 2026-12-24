@@ -5,9 +5,10 @@ centred and a "1" is narrower than other digits, so the reader first finds digit
 coloured pixels, splits them into glyphs at empty columns, and then names each glyph
 by comparing it with a saved picture (template) of every digit and the colon.
 
-Digits are white, except in the last 10 seconds of regular time, when they flash red
-every other second. The label above reads "Time left:" (pale yellow) or "Overtime"
-(orange on a red panel).
+Digits are white, except in the last 30 seconds of regular time and of overtime, when
+they flash red every other second. Specks a few pixels wide sometimes show near the
+digits in overtime; glyphs narrower than MIN_GLYPH_WIDTH are ignored. The label above
+reads "Time left:" (pale yellow) or "Overtime" (orange on a red panel).
 
 A match is on screen when the label shows and the timer reads as a valid m:ss. The
 other readers should only be trusted then.
@@ -35,6 +36,7 @@ MIN_LABEL_PIXELS = 40  # label pixels needed to say the label is there
 
 MIN_AGREEMENT = 0.8  # share of pixels a glyph must share with its best template
 MAX_WIDTH_RATIO = 1.4  # a glyph this much wider or narrower than a template can't be it
+MIN_GLYPH_WIDTH = 5  # narrower shapes are specks, not glyphs (the colon is about 8)
 GLYPHS = ("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "colon")
 
 
@@ -45,7 +47,7 @@ class Timer:
 
 
 def digit_mask(pixels: np.ndarray) -> np.ndarray:
-    """True where a pixel is digit-coloured: near white, or the bright red of the last 10 s."""
+    """True where a pixel is digit-coloured: near white, or the bright red of the last 30 s."""
     rgb = pixels.astype(np.int16)
     red, green, blue = rgb[..., 0], rgb[..., 1], rgb[..., 2]
     white = (red > 220) & (green > 220) & (blue > 220)
@@ -67,7 +69,8 @@ def split_glyphs(mask: np.ndarray) -> list[np.ndarray]:
         if on and start is None:
             start = x
         elif not on and start is not None:
-            glyphs.append(mask[:, start:x])
+            if x - start >= MIN_GLYPH_WIDTH:
+                glyphs.append(mask[:, start:x])
             start = None
     return glyphs
 

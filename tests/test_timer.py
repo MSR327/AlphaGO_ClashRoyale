@@ -63,7 +63,13 @@ def test_reads_the_time_left(templates, text, seconds):
     assert timer.seconds_left == seconds and not timer.overtime
 
 
-def test_reads_red_digits_in_the_last_ten_seconds(templates):
+def test_a_speck_beside_the_digits_is_ignored(templates):
+    image = frame_showing("1:51", label=OVERTIME_COLOUR)
+    image[DIGITS_BOX[1] + 2 : DIGITS_BOX[1] + 4, DIGITS_BOX[2] - 6 : DIGITS_BOX[2] - 4] = WHITE
+    assert read_timer(image, templates).seconds_left == 111
+
+
+def test_reads_red_digits_in_the_last_thirty_seconds(templates):
     assert read_timer(frame_showing("0:08", colour=RED), templates).seconds_left == 8
 
 

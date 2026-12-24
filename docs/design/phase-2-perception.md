@@ -188,11 +188,17 @@ frames:
 - Digits m:ss inside (921, 137, 1055, 185), about 40 px tall. The text is centred and
   "1" is narrow, so digits move: the reader splits digit-coloured pixels into glyphs at
   empty columns and names each by comparing it with a saved template.
-- Digits are white, but flash red every other second in the last 10 seconds of
-  regular time. The label reads "Time left:" (pale yellow) or "Overtime" (orange on a
+- Digits are white, but flash red every other second in the last 30 seconds of
+  regular time and of overtime. The label reads "Time left:" (pale yellow) or "Overtime" (orange on a
   red panel); overtime counts down from 2:00.
 - "A match is on screen" = the label shows and the digits read as a valid m:ss. The
   elixir and hand readers are only trusted then.
+- Check on 14 dev segments: 99.3% of in-match samples read, 99.9% agreeing with the
+  video clock, no wrong reading, overtime always right; no menu, loading, result or
+  reload screen read as a match. But for up to 8 s after a match ends ("Match Over!",
+  clock frozen) it still says a match is on screen, which is where the hand reader
+  named cards over an empty arena. Fix to come: also require the card tray's "Next:"
+  text.
 
 ## Study for this phase
 
