@@ -217,8 +217,16 @@ frames:
   moves left.
 - Crown counts appear only for 2 to 3.5 s after a tower falls, and first show the old
   count. The reader leaves them out: they follow from which princess towers are down.
-- A single frame can miss a badge under a big unit, so "down" should be believed only
-  after a few seconds of absence. That is state tracking's job.
+- A single frame can miss a badge (screen shake, card-name banners, the emote menu),
+  so "down" should be believed only after about 3 s of absence; false "down" runs on
+  dev matches lasted at most 2 s for princess towers. That is state tracking's job.
+  Kings are always reported standing, since a king falling ends the match.
+- First check (sync1 and 5 unused dev matches, 2,203 frames): standing/down worked
+  (all 7 falls seen at once, no fallen tower read standing again), but health was
+  badly off, because the count stopped at the badge edge or a digit of the number. With
+  the bar placed from the found badge and only rows clear of the number read, health
+  came within 0.013 of the printed number on all 30 readings checked. These settings
+  were chosen on the same matches.
 
 ## Study for this phase
 
