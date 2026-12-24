@@ -191,14 +191,34 @@ frames:
 - Digits are white, but flash red every other second in the last 30 seconds of
   regular time and of overtime. The label reads "Time left:" (pale yellow) or "Overtime" (orange on a
   red panel); overtime counts down from 2:00.
-- "A match is on screen" = the label shows and the digits read as a valid m:ss. The
-  elixir and hand readers are only trusted then.
+- "A match is on screen" = the label shows, the digits read as a valid m:ss, and the
+  card tray's "Next:" text is in place. The elixir and hand readers are only trusted
+  then.
 - Check on 14 dev segments: 99.3% of in-match samples read, 99.9% agreeing with the
   video clock, no wrong reading, overtime always right; no menu, loading, result or
   reload screen read as a match. But for up to 8 s after a match ends ("Match Over!",
   clock frozen) it still says a match is on screen, which is where the hand reader
-  named cards over an empty arena. Fix to come: also require the card tray's "Next:"
-  text.
+  named cards over an empty arena. Requiring "Next:" too cuts that to about 1 s in 9
+  of 11 match ends (2.5 s in the other 2); it was missing on only 7 of 13,961 samples
+  while the clock ran, all at the moment a match ended. Ignoring specks under 5 px
+  raised in-match timer reads to 99.94%.
+
+## What the towers look like (measured on dev matches)
+
+- Each standing tower shows a gold level badge; when the tower falls, badge, bar and
+  number vanish and rubble stays (its art depends on the skin, so the reader doesn't
+  look at it). The badge's height depends on the tower skin, so the reader searches a
+  small range of positions for the best overlap of gold pixels with a saved badge.
+  Standing if the overlap is 0.55 or more: on dev frames standing towers fell below it
+  0.9% of the time (covered by units or effects) and fallen ones never reached it.
+- Health is the share of the bar filled from the left, not the number, which depends
+  on the tower's level. Princess bars show from the start. A king shows only its badge
+  until it is first damaged or a princess tower falls; then a bar opens and the badge
+  moves left.
+- Crown counts appear only for 2 to 3.5 s after a tower falls, and first show the old
+  count. The reader leaves them out: they follow from which princess towers are down.
+- A single frame can miss a badge under a big unit, so "down" should be believed only
+  after a few seconds of absence. That is state tracking's job.
 
 ## Study for this phase
 

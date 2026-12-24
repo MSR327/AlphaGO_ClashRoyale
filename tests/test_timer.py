@@ -6,6 +6,8 @@ import pytest
 from cr_agent.perception.timer import (
     DIGITS_BOX,
     LABEL_BOX,
+    NEXT_TEXT_BOX,
+    NEXT_TEXT_COLOUR,
     OVERTIME_COLOUR,
     TIME_LEFT_COLOUR,
     load_templates,
@@ -49,6 +51,8 @@ def frame_showing(text: str, colour=WHITE, label=TIME_LEFT_COLOUR) -> np.ndarray
     image = np.zeros((2400, 1080, 3), dtype=np.uint8)
     left, top, right, bottom = LABEL_BOX
     image[top + 10 : top + 20, left + 20 : left + 60] = label
+    left, top, right, bottom = NEXT_TEXT_BOX
+    image[top:bottom, left:right] = NEXT_TEXT_COLOUR  # the card tray's "Next:"
     x, top = DIGITS_BOX[0] + 4, DIGITS_BOX[1]
     for char in text:
         mask = shape("colon" if char == ":" else char)
@@ -87,3 +91,12 @@ def test_parse_clock_refuses_shapes_that_are_not_m_ss():
     assert parse_clock(["2", "5", "1"]) is None
     assert parse_clock(["2", "colon", "7", "1"]) is None
     assert parse_clock(["2", "colon", None, "1"]) is None
+
+
+def test_a_match_is_on_screen_only_while_next_shows(templates):
+    image = frame_showing("2:51")
+    assert match_on_screen(image, templates)
+    left, top, right, bottom = NEXT_TEXT_BOX
+    image[top:bottom, left:right] = 0  # match over: the tray has gone, the timer stays
+    assert read_timer(image, templates) is not None
+    assert not match_on_screen(image, templates)
