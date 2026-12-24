@@ -75,6 +75,8 @@ towers = {{ {tower_fields} }}
 
 
 def sample(count: int, seed: int, data_dir: Path, timer_templates: dict) -> None:
+    if LABELS.exists():
+        raise SystemExit(f"{LABELS} already exists; move it away first so labels aren't lost")
     rng = random.Random(seed)
     tests = [
         (recording.video, match)
