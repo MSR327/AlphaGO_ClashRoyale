@@ -1,6 +1,6 @@
 # 0006. List recordings in a TOML manifest kept in git
 
-- **Status:** Proposed
+- **Status:** Proposed. The rule refusing matches against strangers is superseded by 0008.
 - **Date:** 2026-12-23
 - **Phase:** 1
 
