@@ -191,14 +191,17 @@ frames:
 - Digits are white, but flash red every other second in the last 30 seconds of
   regular time and of overtime. The label reads "Time left:" (pale yellow) or "Overtime" (orange on a
   red panel); overtime counts down from 2:00.
-- "A match is on screen" = the label shows and the digits read as a valid m:ss. The
-  elixir and hand readers are only trusted then.
+- "A match is on screen" = the label shows, the digits read as a valid m:ss, and the
+  card tray's "Next:" text is in place. The elixir and hand readers are only trusted
+  then.
 - Check on 14 dev segments: 99.3% of in-match samples read, 99.9% agreeing with the
   video clock, no wrong reading, overtime always right; no menu, loading, result or
   reload screen read as a match. But for up to 8 s after a match ends ("Match Over!",
   clock frozen) it still says a match is on screen, which is where the hand reader
-  named cards over an empty arena. Fix to come: also require the card tray's "Next:"
-  text.
+  named cards over an empty arena. Requiring "Next:" too cuts that to about 1 s in 9
+  of 11 match ends (2.5 s in the other 2); it was missing on only 7 of 13,961 samples
+  while the clock ran, all at the moment a match ended. Ignoring specks under 5 px
+  raised in-match timer reads to 99.94%.
 
 ## Study for this phase
 

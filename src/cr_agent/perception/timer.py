@@ -10,8 +10,10 @@ they flash red every other second. Specks a few pixels wide sometimes show near 
 digits in overtime; glyphs narrower than MIN_GLYPH_WIDTH are ignored. The label above
 reads "Time left:" (pale yellow) or "Overtime" (orange on a red panel).
 
-A match is on screen when the label shows and the timer reads as a valid m:ss. The
-other readers should only be trusted then.
+A match is on screen when the label shows, the timer reads as a valid m:ss, and the
+card tray's "Next:" text is in place. The timer alone stays up for several seconds
+after a match ends; "Next:" leaves within about a second. The other readers should
+only be trusted while a match is on screen.
 
 The digit templates are game art, so they stay out of git: data/timer_digits.npz
 holds one RGB array per glyph, keyed "0" to "9" and "colon", all the same height.
@@ -33,6 +35,12 @@ TIME_LEFT_COLOUR = (245, 233, 181)
 OVERTIME_COLOUR = (247, 148, 5)
 COLOUR_TOLERANCE = 40  # largest RGB distance for a pixel to count as label-coloured
 MIN_LABEL_PIXELS = 40  # label pixels needed to say the label is there
+
+# The "Next:" text beside the next-card box. On dev matches it showed 1,388 matching
+# pixels (median) while the clock ran, and under 100 once a match was over.
+NEXT_TEXT_BOX = (45, 2212, 165, 2245)
+NEXT_TEXT_COLOUR = (220, 220, 208)
+MIN_NEXT_TEXT_PIXELS = 1000
 
 MIN_AGREEMENT = 0.8  # share of pixels a glyph must share with its best template
 MAX_WIDTH_RATIO = 1.4  # a glyph this much wider or narrower than a template can't be it
@@ -128,8 +136,13 @@ def read_timer(image: np.ndarray, templates: dict[str, np.ndarray]) -> Timer | N
     return None if seconds is None else Timer(seconds, overtime)
 
 
+def next_text_showing(image: np.ndarray) -> bool:
+    return colour_pixels(crop(image, NEXT_TEXT_BOX), NEXT_TEXT_COLOUR) >= MIN_NEXT_TEXT_PIXELS
+
+
 def match_on_screen(image: np.ndarray, templates: dict[str, np.ndarray]) -> bool:
-    return read_timer(image, templates) is not None
+    """True while a match is being played: timer, its label, and the card tray's "Next:"."""
+    return next_text_showing(image) and read_timer(image, templates) is not None
 
 
 def main() -> None:
