@@ -228,6 +228,15 @@ frames:
   came within 0.013 of the printed number on all 30 readings checked. These settings
   were chosen on the same matches.
 
+## Scoring the gate
+
+`python -m cr_agent.perception.labels sample` picks frames at random moments of the
+three test matches while a match is on screen, saves them with the opponent's name
+blacked out, and writes a labels file with every answer blank. The owner fills it in
+by looking at each frame, without seeing what the readers say, so their guesses can't
+nudge the answers. `... labels score` then runs every reader on those frames and
+counts right answers per part against the targets above.
+
 ## Study for this phase
 
 - **From scratch: broadcasting and vectorised NumPy** (carried over from Phase 1). Step
