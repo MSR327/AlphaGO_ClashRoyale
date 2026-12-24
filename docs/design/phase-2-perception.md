@@ -203,6 +203,23 @@ frames:
   while the clock ran, all at the moment a match ended. Ignoring specks under 5 px
   raised in-match timer reads to 99.94%.
 
+## What the towers look like (measured on dev matches)
+
+- Each standing tower shows a gold level badge; when the tower falls, badge, bar and
+  number vanish and rubble stays (its art depends on the skin, so the reader doesn't
+  look at it). The badge's height depends on the tower skin, so the reader searches a
+  small range of positions for the best overlap of gold pixels with a saved badge.
+  Standing if the overlap is 0.55 or more: on dev frames standing towers fell below it
+  0.9% of the time (covered by units or effects) and fallen ones never reached it.
+- Health is the share of the bar filled from the left, not the number, which depends
+  on the tower's level. Princess bars show from the start. A king shows only its badge
+  until it is first damaged or a princess tower falls; then a bar opens and the badge
+  moves left.
+- Crown counts appear only for 2 to 3.5 s after a tower falls, and first show the old
+  count. The reader leaves them out: they follow from which princess towers are down.
+- A single frame can miss a badge under a big unit, so "down" should be believed only
+  after a few seconds of absence. That is state tracking's job.
+
 ## Study for this phase
 
 - **From scratch: broadcasting and vectorised NumPy** (carried over from Phase 1). Step
